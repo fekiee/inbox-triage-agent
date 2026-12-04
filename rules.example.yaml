@@ -1,0 +1,20 @@
+# Copy to rules.yaml (git-ignored) and adapt to your own mailbox.
+# Entries are domains (also matches subdomains) or full addresses.
+
+# Senders that must never be touched. Always wins over everything else.
+never_touch:
+  - mybank.example          # banks and payment providers
+  - employer.example        # work
+  - gov.example             # government (matches revenue.gov.example, ...)
+  - family.member@example.com
+
+# Senders you approved before. The feedback loop (v1) appends here.
+auto_delete: []
+
+# Independent promotional signals. A sender needs `min_signals` of them
+# to be marked likely_promo; anything else goes to the LLM classifier.
+heuristics:
+  min_signals: 2
+  list_unsubscribe_min_share: 0.5
+  promo_local_parts: [deals, offers, promo, promotions, marketing, newsletter, news, sale]
+  promo_subject_keywords: ["% off", "sale", "deal", "last chance", "exclusive", "free delivery"]
