@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project-specific (see CLAUDE.md safety rules) ---
+# Local state store (contains email metadata)
+*.db
+*.sqlite
+*.sqlite3
+# Review exports and run logs
+exports/
+logs/
+# MSAL token cache
+*token_cache*
+# Personal rules (rules.example.yaml is the committed template)
+rules.yaml
