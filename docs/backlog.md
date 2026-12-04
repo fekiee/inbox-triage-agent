@@ -1,5 +1,25 @@
 # Backlog
 
+## Milestone v0 — demo (current)
+
+A demoable vertical slice on **synthetic data** (no Microsoft Graph yet), pulled
+forward from v1/v2 and tracked in the GitHub milestone `v0 — demo`:
+
+| Issue | Item |
+|---|---|
+| #2, #3 | Scaffolding and CI |
+| #25 | Synthetic labelled mailbox + `MailSource` interface |
+| #8 | Rules engine |
+| #14, #15, #16 | ADR-0001, Claude classifier, confidence-band policy |
+| #7, #9, #10 | SQLite store, CLI approval queue, dry-run executor with audit log and undo |
+| #19 | Eval harness (precision / recall / FPR, dev/test split) |
+| #26 | MCP server + ADR-0002 |
+| #13 | README |
+
+Graph auth and client (#4, #5, #6), feedback loop (#11) and run report (#12) stay in v1.
+The original v1–v3 plan follows.
+
+
 Each item becomes a GitHub issue. Labels: `v1`, `v2`, `v3`, plus `infra`, `feature`, `docs`, `test`.
 
 ## Milestone v1 — Rules + human-in-the-loop (no LLM)
