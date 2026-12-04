@@ -219,5 +219,72 @@ def audit(db: DbOpt = Path("inbox_triage.db"), run_id: RunOpt = None) -> None:
     console.print(table)
 
 
+@app.command("eval")
+def eval_cmd(
+    mailbox: MailboxOpt = DEFAULT_MAILBOX,
+    rules: RulesOpt = DEFAULT_RULES,
+    split: Annotated[str, typer.Option(help="dev, test or all.")] = "test",
+    classifier: Annotated[ClassifierChoice, typer.Option(help="Same choices as triage.")] = (
+        ClassifierChoice.AUTO
+    ),
+    recorded: Annotated[Path, typer.Option(help="Recorded classifications.")] = DEFAULT_RECORDED,
+    high: Annotated[float, typer.Option(help="High-confidence band threshold.")] = 0.9,
+    medium: Annotated[float, typer.Option(help="Medium-confidence band threshold.")] = 0.6,
+) -> None:
+    """Report precision / recall / FPR against the synthetic ground truth."""
+    from inbox_triage.dataset import Split, load_labels
+    from inbox_triage.evaluation import evaluate
+
+    splits = set(Split) if split == "all" else {Split(split)}
+    source = SyntheticMailSource.from_jsonl(mailbox)
+    results = evaluate(
+        group_by_sender(source.list_messages()),
+        load_labels(),
+        RulesEngine(RulesConfig.from_yaml(rules)),
+        DecisionPolicy(PolicyConfig(high_threshold=high, medium_threshold=medium)),
+        _build_classifier(classifier, recorded),
+        splits,
+    )
+    table = Table(title=f"Evaluation — split: {split} (positive = flagged as promo)")
+    for column in ("Mode", "Precision", "Recall", "FPR", "TP", "FP", "FN", "TN", "Emails at risk"):
+        table.add_column(column)
+    for mode, m in results.items():
+        table.add_row(
+            mode.value,
+            f"{m.precision:.1%}",
+            f"{m.recall:.1%}",
+            f"{m.fpr:.1%}",
+            *(str(v) for v in (m.tp, m.fp, m.fn, m.tn, m.fp_messages)),
+        )
+    console.print(table)
+    for mode, m in results.items():
+        if m.false_positives:
+            console.print(
+                f"[red]{mode.value} false positives:[/red] {', '.join(m.false_positives)}"
+            )
+
+
+@app.command()
+def record(
+    mailbox: MailboxOpt = DEFAULT_MAILBOX,
+    output: Annotated[Path, typer.Option(help="Where to write recordings.")] = DEFAULT_RECORDED,
+    model: Annotated[str | None, typer.Option(help="Override the Claude model.")] = None,
+) -> None:
+    """Classify every synthetic sender with Claude once and save the results for replay.
+
+    Needs ANTHROPIC_API_KEY. Sends only sender metadata (address, name, subjects).
+    """
+    from inbox_triage.classifier.claude import ClaudeClassifier
+    from inbox_triage.classifier.recorded import record as record_results
+
+    classifier = ClaudeClassifier(model=model)
+    profiles = group_by_sender(SyntheticMailSource.from_jsonl(mailbox).list_messages())
+    console.print(f"Classifying {len(profiles)} senders with {classifier.model}...")
+    record_results(classifier, profiles, classifier.model, output)
+    console.print(
+        f"Saved {output}. Tokens: {classifier.input_tokens} in / {classifier.output_tokens} out."
+    )
+
+
 def main() -> None:
     app()
