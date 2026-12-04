@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Human-in-the-loop agent that triages promotional email with rules, an LLM classifier and an approval queue."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 inbox-triage = "inbox_triage:main"
