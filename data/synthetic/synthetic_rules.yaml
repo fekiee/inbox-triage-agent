@@ -1,0 +1,21 @@
+# Rules of the fictional user who owns data/synthetic/mailbox.jsonl.
+# Only things that user would genuinely know up front: their bank, credit
+# union, payment provider, employer, government services and family.
+
+never_touch:
+  - harbourbank.test
+  - cobaltcredit.test
+  - meridianpay.test
+  - acmeworks.test
+  - gov.test
+  - mum@example.com
+
+# Approved in an earlier (imaginary) run.
+auto_delete:
+  - notifications@chirpnet.test
+
+heuristics:
+  min_signals: 2
+  list_unsubscribe_min_share: 0.5
+  promo_local_parts: [deals, offers, promo, promotions, marketing, newsletter, news, sale]
+  promo_subject_keywords: ["% off", "sale", "deal", "last chance", "exclusive", "free delivery"]
