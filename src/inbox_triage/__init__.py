@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from inbox-triage!")
+"""Human-in-the-loop agent that triages promotional email."""
